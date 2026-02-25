@@ -1,0 +1,9 @@
+name: k8s-incident-mcp-server
+framework: fastmcp-python
+version: 1.0.0
+description: K8s incident response MCP server with severity, runbook, timeline, and report tools
+author: supermario
+runtimeHint: python
+runtimeArgs:
+  - -m
+  - src.server

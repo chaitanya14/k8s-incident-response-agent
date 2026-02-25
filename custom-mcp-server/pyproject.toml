@@ -1,0 +1,22 @@
+[project]
+name = "k8s-incident-mcp-server"
+version = "0.1.0"
+description = "Custom MCP tool server for Kubernetes incident response — provides severity classification, runbook lookup, timeline generation, and incident report creation."
+requires-python = ">=3.11"
+license = "Apache-2.0"
+dependencies = [
+    "mcp>=1.2.0",
+]
+
+[project.scripts]
+incident-mcp-server = "src.server:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

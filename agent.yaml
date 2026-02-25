@@ -1,0 +1,7 @@
+agentName: k8sIncidentResponseAgent
+image: k8s-incident-mcp-server:1.0.0
+language: python
+framework: kagent
+modelProvider: openai
+modelName: gpt-4o
+description: K8s SRE first responder agent with 5-phase incident response methodology

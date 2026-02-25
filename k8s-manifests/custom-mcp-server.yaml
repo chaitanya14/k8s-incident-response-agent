@@ -1,0 +1,12 @@
+apiVersion: kagent.dev/v1alpha1
+kind: MCPServer
+metadata:
+  name: incident-response-mcp
+  namespace: kagent
+spec:
+  deployment:
+    image: "k8s-incident-mcp-server:latest"
+    port: 3000
+    cmd: "python"
+    args: ["-m", "src.server"]
+  transportType: "stdio"

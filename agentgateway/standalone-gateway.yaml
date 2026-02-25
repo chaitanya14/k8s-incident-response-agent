@@ -1,0 +1,175 @@
+# Standalone agentgateway deployment for full MCP governance
+#
+# This manifest deploys agentgateway as a standalone proxy that fronts
+# the custom MCP server with CEL authorization, rate limiting, and
+# structured logging. It demonstrates the "Secure & Govern MCP" pattern.
+#
+# Architecture:
+#   Agent → agentgateway (port 3000) → custom MCP server (stdio)
+#          ├─ CEL policy check (is this tool allowed?)
+#          ├─ Rate limit check (under 30 req/s?)
+#          ├─ Structured logging (every request logged)
+#          └─ Admin UI (port 15000) for observability
+#
+# Usage:
+#   kubectl apply -f standalone-gateway.yaml
+#   kubectl port-forward -n kagent svc/agentgateway-proxy 15000:15000
+#   open http://localhost:15000/ui
+#
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agentgateway-config
+  namespace: kagent
+data:
+  config.yaml: |
+    config:
+      adminAddr: 0.0.0.0:15000
+      logging:
+        fields:
+          add:
+            mcp_method: 'mcp.method'
+            mcp_target: 'mcp.target'
+            tool_name: 'mcp.resource.name'
+
+    binds:
+      - port: 3000
+        listeners:
+          - name: default
+            protocol: HTTP
+            routes:
+              - policies:
+                  cors:
+                    allowOrigins:
+                      - "*"
+                    allowHeaders:
+                      - mcp-protocol-version
+                      - content-type
+                    exposeHeaders:
+                      - Mcp-Session-Id
+
+                  localRateLimit:
+                    - maxTokens: 30
+                      tokensPerFill: 1
+                      fillInterval: 1s
+                      type: requests
+
+                  mcpAuthorization:
+                    rules:
+                      # Read-only Kubernetes tools
+                      - 'mcp.tool.name.startsWith("k8s_get_")'
+                      - 'mcp.tool.name.startsWith("k8s_describe_")'
+                      - 'mcp.tool.name.startsWith("k8s_check_")'
+                      # Safe mutation tools
+                      - 'mcp.tool.name == "k8s_rollout"'
+                      - 'mcp.tool.name == "k8s_scale"'
+                      - 'mcp.tool.name == "k8s_patch_resource"'
+                      # Observability (read-only)
+                      - 'mcp.tool.name.startsWith("prometheus_")'
+                      - 'mcp.tool.name.startsWith("grafana_")'
+                      # Helm
+                      - 'mcp.tool.name == "helm_get_release"'
+                      - 'mcp.tool.name == "helm_list_releases"'
+                      - 'mcp.tool.name == "helm_upgrade"'
+                      # Custom incident tools
+                      - 'mcp.tool.name == "create_incident_report"'
+                      - 'mcp.tool.name == "lookup_runbook"'
+                      - 'mcp.tool.name == "classify_severity"'
+                      - 'mcp.tool.name == "get_incident_timeline"'
+                      # ------------------------------------------------
+                      # BLOCKED (not listed = invisible to agent):
+                      #   k8s_delete_resource, k8s_create_resource,
+                      #   k8s_apply_manifest, k8s_execute_command,
+                      #   helm_uninstall
+                      # ------------------------------------------------
+
+                backends:
+                  - mcp:
+                      targets:
+                        - name: tools
+                          streamableHttp:
+                            url: http://kagent-tools.kagent:8084/mcp
+                    weight: 100
+                matches:
+                  - path:
+                      pathPrefix: /mcp
+                  - path:
+                      pathPrefix: /sse
+                name: mcp
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agentgateway-proxy
+  namespace: kagent
+  labels:
+    app: agentgateway-proxy
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: agentgateway-proxy
+  template:
+    metadata:
+      labels:
+        app: agentgateway-proxy
+    spec:
+      containers:
+        - name: agentgateway
+          image: cr.agentgateway.dev/agentgateway:0.12.0
+          args: ["-f", "/config/config.yaml"]
+          ports:
+            - name: mcp
+              containerPort: 3000
+            - name: admin
+              containerPort: 15000
+            - name: metrics
+              containerPort: 15020
+          volumeMounts:
+            - name: config
+              mountPath: /config
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          readinessProbe:
+            httpGet:
+              path: /healthz/ready
+              port: 15021
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz/ready
+              port: 15021
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      volumes:
+        - name: config
+          configMap:
+            name: agentgateway-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: agentgateway-proxy
+  namespace: kagent
+  labels:
+    app: agentgateway-proxy
+spec:
+  selector:
+    app: agentgateway-proxy
+  ports:
+    - name: mcp
+      port: 3000
+      targetPort: 3000
+    - name: admin
+      port: 15000
+      targetPort: 15000
+    - name: metrics
+      port: 15020
+      targetPort: 15020

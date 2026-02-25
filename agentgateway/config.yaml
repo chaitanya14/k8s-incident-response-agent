@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=https://agentgateway.dev/schema/config
+#
+# agentgateway configuration for K8s Incident Response Agent
+# Provides: security (tool authorization), rate limiting, observability
+#
+# This config is injected into the agentgateway sidecar that kmcp deploys
+# alongside the custom MCP server. It enhances the default bare-bones config
+# with CEL-based tool authorization and rate limiting.
+#
+# How it works:
+#   1. kmcp deploys the MCP server pod with an agentgateway sidecar
+#   2. This config is stored in ConfigMap "incident-response-mcp"
+#   3. agentgateway spawns the Python MCP server via stdio
+#   4. Exposes it as Streamable HTTP on port 3000 with security policies
+#   5. Admin UI available on port 15000
+#
+config:
+  adminAddr: 0.0.0.0:15000
+
+  # Structured logging with MCP-aware fields
+  logging:
+    fields:
+      add:
+        mcp_method: 'mcp.method'
+        mcp_target: 'mcp.target'
+        tool_name: 'mcp.resource.name'
+
+binds:
+  - port: 3000
+    listeners:
+      - name: default
+        protocol: HTTP
+        routes:
+          - policies:
+              # Rate limiting: prevent runaway agent tool-call loops
+              # Token bucket: 30 requests burst, refills 1/second
+              localRateLimit:
+                - maxTokens: 30
+                  tokensPerFill: 1
+                  fillInterval: 1s
+                  type: requests
+
+              # MCP Authorization: CEL-based tool-level access control
+              # Allowlist model — only tools matching a rule are visible to the agent.
+              # Any new tools added to the MCP server are BLOCKED by default.
+              mcpAuthorization:
+                rules:
+                  - 'mcp.tool.name == "create_incident_report"'
+                  - 'mcp.tool.name == "lookup_runbook"'
+                  - 'mcp.tool.name == "classify_severity"'
+                  - 'mcp.tool.name == "get_incident_timeline"'
+                  # ---------------------------------------------------------
+                  # BLOCKED: any tool not listed above is invisible to agent
+                  # ---------------------------------------------------------
+
+            backends:
+              - mcp:
+                  targets:
+                    - name: incident-response-mcp
+                      stdio:
+                        args:
+                          - -m
+                          - src.server
+                        cmd: python
+                weight: 100
+            matches:
+              - path:
+                  pathPrefix: /sse
+              - path:
+                  pathPrefix: /mcp
+            name: mcp

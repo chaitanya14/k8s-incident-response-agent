@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install -e ./custom-mcp-server
+          pip install pytest
+
+      - name: Run tests
+        run: |
+          cd custom-mcp-server
+          python -m pytest tests/ -v
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t k8s-incident-mcp-server:latest ./custom-mcp-server
+
+  lint-yaml:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate Kubernetes manifests
+        run: |
+          pip install pyyaml
+          for f in k8s-manifests/*.yaml k8s-manifests/sample-workloads/*.yaml; do
+            echo "Validating $f..."
+            python -c "import yaml; yaml.safe_load(open('$f'))" || exit 1
+          done
+          echo "All YAML files are valid."
