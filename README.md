@@ -182,15 +182,13 @@ make publish
 make registry-ui
 ```
 
-```
-$ arctl mcp list
-NAME                                 VERSION   TYPE   DEPLOYED
-supermario/k8s-incident-mcp-server   1.0.0     oci    False
+**agentregistry UI — Published MCP Server + Agent:**
 
-$ arctl agent list
-NAME                       VERSION   FRAMEWORK   LANGUAGE   PROVIDER   MODEL
-k8sIncidentResponseAgent   latest    kagent      python     openai     gpt-4o
-```
+![agentregistry UI](screenshots/agentregistry-ui.png)
+
+**arctl CLI — List, Deploy to Kubernetes:**
+
+![arctl Commands](screenshots/arctl-commands.png)
 
 ## Running Tests
 
