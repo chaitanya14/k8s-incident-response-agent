@@ -18,35 +18,9 @@ The agent is built on three CNCF/Linux Foundation projects:
 
 **agentregistry** is the discovery layer. Once the agent and its tools are published, other teams can find, deploy, and configure them from a central catalog.
 
-The architecture looks like this:
+Here's the Grafana dashboard showing all components running — agent pod, MCP server, agentgateway sidecar, and built-in tool servers all reporting healthy:
 
-```
-┌─────────────────────────────────────────────────────────┐
-│                   Kind Cluster                           │
-│                                                          │
-│   ┌──────────────┐                                       │
-│   │  kagent       │──── Agent CRD                        │
-│   │  controller   │     (system prompt + tools)          │
-│   └──────┬───────┘                                       │
-│          │                                               │
-│   ┌──────▼───────┐      ┌────────────────────────────┐   │
-│   │  agentgateway │ ───► │  Built-in Tool Servers      │   │
-│   │  (security)   │      │  - Kubernetes (13 tools)    │   │
-│   │  - CEL authz  │      │  - Prometheus (6 tools)     │   │
-│   │  - rate limit │      │  - Grafana (3 tools)        │   │
-│   │  - audit log  │      │  - Helm (3 tools)           │   │
-│   └──────┬───────┘      └────────────────────────────┘   │
-│          │                                               │
-│   ┌──────▼───────┐                                       │
-│   │  Custom MCP   │                                       │
-│   │  Server        │                                       │
-│   │  - classify_severity                                  │
-│   │  - lookup_runbook                                     │
-│   │  - get_incident_timeline                              │
-│   │  - create_incident_report                             │
-│   └──────────────┘                                       │
-└─────────────────────────────────────────────────────────┘
-```
+![All components of the incident response agent running in the Kind cluster, tracked via a custom Grafana dashboard with 30 panels](../screenshots/grafana-dashboard-overview.png)
 
 ## The Agent Design: 5-Phase SRE Methodology
 
@@ -110,6 +84,14 @@ localRateLimit:
 
 **Observability** — agentgateway exposes an admin UI at port 15000 showing active listeners, connected targets, and session activity. Prometheus metrics at port 15020 track `tool_calls_total`, `list_calls_total`, and `tool_call_errors`. Structured logging adds MCP-aware fields (`mcp.method`, `mcp.target`, `mcp.resource.name`) to every request log line.
 
+The agentgateway admin UI gives you a real-time view of everything flowing through the gateway — port binds, listeners, routes, backends, and active security/traffic policies:
+
+![agentgateway admin UI showing 1 listener, 1 route, 1 backend, security and traffic policies active, and healthy configuration status](../screenshots/agentgateway-admin-ui.png)
+
+And in Grafana, every tool call is tracked by name — you can see exactly which tools the agent invoked and whether they were allowed or blocked by the CEL policy:
+
+![Grafana panels showing tool calls by name, CEL allowlist with allowed vs blocked status, and tool call error count](../screenshots/grafana-security-policies.png)
+
 This is exactly what agentgateway was built for: the security and observability that MCP intentionally left as an exercise for the implementer.
 
 ## Demo: CrashLoopBackOff
@@ -122,7 +104,10 @@ make inject-crashloop
 # Sets nginx image to nginx:DOES-NOT-EXIST-99
 ```
 
-**2. Ask the agent:**
+**2. Ask the agent in the kagent dashboard:**
+
+![kagent chat UI showing the incident-response-agent with 29 tools listed and conversation history from previous investigations](../screenshots/kagent-agent-chat.png)
+
 > "There seem to be issues with the nginx-web deployment in the demo-apps namespace. Can you investigate?"
 
 **3. The agent responds (abbreviated):**
@@ -166,6 +151,10 @@ This is a foundation. Future improvements:
 - **Learning from past incidents** — Use kagent's Memory CRD with a vector database to recall similar past incidents
 - **Multi-cluster support** — Investigate incidents across fleet of clusters
 - **Automated remediation mode** — For P3/P4 incidents, allow fully autonomous remediation with predefined playbooks
+
+Both the MCP server and the agent are published to agentregistry — anyone on the team can discover, inspect, and deploy them with a single command:
+
+![agentregistry UI showing the published MCP server and agent with Deploy buttons, version info, and publish dates](../screenshots/agentregistry-ui.png)
 
 The full source code, including the custom MCP server, all Kubernetes manifests, fault injection scripts, and agentgateway configuration, is available on GitHub.
 
