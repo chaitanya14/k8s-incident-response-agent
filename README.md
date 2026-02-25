@@ -4,6 +4,28 @@ A Kubernetes-native AI agent that acts as an SRE first responder — automatical
 
 Built with [kagent](https://kagent.dev) (CNCF Sandbox), secured with [agentgateway](https://agentgateway.dev) (Linux Foundation), and discoverable via [agentregistry](https://aregistry.ai).
 
+## Screenshots
+
+**Grafana Dashboard — Agent Ecosystem + MCP Traffic:**
+
+![Grafana Dashboard Overview](screenshots/grafana-dashboard-overview.png)
+
+**agentgateway — CEL Tool Authorization + Security Policies:**
+
+![Grafana Security Policies](screenshots/grafana-security-policies.png)
+
+**agentgateway — Tool Call Tracking (Allowed vs Blocked):**
+
+![Grafana Tool Calls](screenshots/grafana-tool-calls.png)
+
+**agentgateway Admin UI:**
+
+![agentgateway Admin UI](screenshots/agentgateway-admin-ui.png)
+
+**Prometheus — Scraping agentgateway Metrics:**
+
+![Prometheus Targets](screenshots/prometheus-targets.png)
+
 ## How It Works
 
 The agent follows a structured SRE incident response methodology:
@@ -93,8 +115,11 @@ k8s-incident-response-agent/
 │   ├── custom-mcp-server.yaml  # MCPServer CRD
 │   └── sample-workloads/       # Demo nginx, leaky-app, frontend
 ├── agentgateway/               # Gateway config with CEL security policies
+├── grafana/                    # Grafana dashboard JSON (import with make import-dashboard)
+├── screenshots/                # UI screenshots for documentation
 ├── demo/                       # Setup scripts + fault injection
-└── blog/                       # Hackathon blog post
+├── blog/                       # Hackathon blog post
+└── architecture.md             # Full system architecture diagram
 ```
 
 ## Custom MCP Tools

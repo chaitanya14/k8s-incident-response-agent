@@ -10,3 +10,4 @@ build/
 *.egg
 .env
 .DS_Store
+notes.md

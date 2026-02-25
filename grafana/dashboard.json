@@ -1,0 +1,1416 @@
+{
+  "dashboard": {
+    "panels": [
+      {
+        "collapsed": false,
+        "gridPos": {
+          "h": 1,
+          "w": 24,
+          "x": 0,
+          "y": 0
+        },
+        "id": 100,
+        "title": "Agent Ecosystem Overview",
+        "type": "row"
+      },
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "description": "Running status of the incident response agent pod",
+        "fieldConfig": {
+          "defaults": {
+            "mappings": [
+              {
+                "options": {
+                  "0": {
+                    "color": "red",
+                    "text": "DOWN"
+                  },
+                  "1": {
+                    "color": "green",
+                    "text": "RUNNING"
+                  }
+                },
+                "type": "value"
+              }
+            ],
+            "thresholds": {
+              "steps": [
+                {
+                  "color": "red",
+                  "value": null
+                },
+                {
+                  "color": "green",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        },
+        "gridPos": {
+          "h": 4,
+          "w": 4,
+          "x": 0,
+          "y": 1
+        },
+        "id": 1,
+        "options": {
+          "colorMode": "background",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ]
+          },
+          "textMode": "auto"
+        },
+        "targets": [
+          {
+            "expr": "kube_deployment_status_replicas_ready{namespace=\"kagent\", deployment=\"incident-response-agent\"}",
+            "legendFormat": "Agent",
+            "refId": "A"
+          }
+        ],
+        "title": "Agent Pod Status",
+        "type": "stat"
+      },
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "description": "Running status of the custom MCP server (with agentgateway sidecar)",
+        "fieldConfig": {
+          "defaults": {
+            "mappings": [
+              {
+                "options": {
+                  "0": {
+                    "color": "red",
+                    "text": "DOWN"
+                  },
+                  "1": {
+                    "color": "green",
+                    "text": "RUNNING"
+                  }
+                },
+                "type": "value"
+              }
+            ],
+            "thresholds": {
+              "steps": [
+                {
+                  "color": "red",
+                  "value": null
+                },
+                {
+                  "color": "green",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        },
+        "gridPos": {
+          "h": 4,
+          "w": 4,
+          "x": 4,
+          "y": 1
+        },
+        "id": 2,
+        "options": {
+          "colorMode": "background",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ]
+          },
+          "textMode": "auto"
+        },
+        "targets": [
+          {
+            "expr": "kube_deployment_status_replicas_ready{namespace=\"kagent\", deployment=\"incident-response-mcp\"}",
+            "legendFormat": "MCP Server",
+            "refId": "A"
+          }
+        ],
+        "title": "MCP Server Status",
+        "type": "stat"
+      },
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "description": "agentgateway sidecar build info \u2014 confirms governance layer is active",
+        "fieldConfig": {
+          "defaults": {
+            "mappings": [
+              {
+                "options": {
+                  "1": {
+                    "color": "green",
+                    "text": "SECURED"
+                  }
+                },
+                "type": "value"
+              }
+            ],
+            "thresholds": {
+              "steps": [
+                {
+                  "color": "red",
+                  "value": null
+                },
+                {
+                  "color": "green",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        },
+        "gridPos": {
+          "h": 4,
+          "w": 4,
+          "x": 8,
+          "y": 1
+        },
+        "id": 3,
+        "options": {
+          "colorMode": "background",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ]
+          },
+          "textMode": "auto"
+        },
+        "targets": [
+          {
+            "expr": "agentgateway_build_info{job=\"agentgateway-metrics\"}",
+            "legendFormat": "Gateway",
+            "refId": "A"
+          }
+        ],
+        "title": "agentgateway",
+        "type": "stat"
+      },
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "description": "Built-in kagent Kubernetes tool server",
+        "fieldConfig": {
+          "defaults": {
+            "mappings": [
+              {
+                "options": {
+                  "0": {
+                    "color": "red",
+                    "text": "DOWN"
+                  },
+                  "1": {
+                    "color": "green",
+                    "text": "RUNNING"
+                  }
+                },
+                "type": "value"
+              }
+            ],
+            "thresholds": {
+              "steps": [
+                {
+                  "color": "red",
+                  "value": null
+                },
+                {
+                  "color": "green",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        },
+        "gridPos": {
+          "h": 4,
+          "w": 4,
+          "x": 12,
+          "y": 1
+        },
+        "id": 4,
+        "options": {
+          "colorMode": "background",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ]
+          },
+          "textMode": "auto"
+        },
+        "targets": [
+          {
+            "expr": "kube_deployment_status_replicas_ready{namespace=\"kagent\", deployment=\"k8s-agent\"}",
+            "legendFormat": "K8s Tools",
+            "refId": "A"
+          }
+        ],
+        "title": "K8s Tool Server",
+        "type": "stat"
+      },
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "description": "Built-in kagent Prometheus/PromQL tool server",
+        "fieldConfig": {
+          "defaults": {
+            "mappings": [
+              {
+                "options": {
+                  "0": {
+                    "color": "red",
+                    "text": "DOWN"
+                  },
+                  "1": {
+                    "color": "green",
+                    "text": "RUNNING"
+                  }
+                },
+                "type": "value"
+              }
+            ],
+            "thresholds": {
+              "steps": [
+                {
+                  "color": "red",
+                  "value": null
+                },
+                {
+                  "color": "green",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        },
+        "gridPos": {
+          "h": 4,
+          "w": 4,
+          "x": 16,
+          "y": 1
+        },
+        "id": 5,
+        "options": {
+          "colorMode": "background",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ]
+          },
+          "textMode": "auto"
+        },
+        "targets": [
+          {
+            "expr": "kube_deployment_status_replicas_ready{namespace=\"kagent\", deployment=\"promql-agent\"}",
+            "legendFormat": "PromQL",
+            "refId": "A"
+          }
+        ],
+        "title": "Prometheus Tool Server",
+        "type": "stat"
+      },
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "description": "Built-in kagent Grafana MCP tool server",
+        "fieldConfig": {
+          "defaults": {
+            "mappings": [
+              {
+                "options": {
+                  "0": {
+                    "color": "red",
+                    "text": "DOWN"
+                  },
+                  "1": {
+                    "color": "green",
+                    "text": "RUNNING"
+                  }
+                },
+                "type": "value"
+              }
+            ],
+            "thresholds": {
+              "steps": [
+                {
+                  "color": "red",
+                  "value": null
+                },
+                {
+                  "color": "green",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        },
+        "gridPos": {
+          "h": 4,
+          "w": 4,
+          "x": 20,
+          "y": 1
+        },
+        "id": 6,
+        "options": {
+          "colorMode": "background",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ]
+          },
+          "textMode": "auto"
+        },
+        "targets": [
+          {
+            "expr": "kube_deployment_status_replicas_ready{namespace=\"kagent\", deployment=\"kagent-grafana-mcp\"}",
+            "legendFormat": "Grafana MCP",
+            "refId": "A"
+          }
+        ],
+        "title": "Grafana Tool Server",
+        "type": "stat"
+      },
+      {
+        "collapsed": false,
+        "gridPos": {
+          "h": 1,
+          "w": 24,
+          "x": 0,
+          "y": 5
+        },
+        "id": 200,
+        "title": "agentgateway \u2014 MCP Security & Traffic",
+        "type": "row"
+      },
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "description": "Requests/sec through agentgateway. POST = tool calls/discovery, GET = SSE streams, DELETE = session cleanup",
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "drawStyle": "line",
+              "fillOpacity": 20,
+              "lineWidth": 2,
+              "pointSize": 5,
+              "showPoints": "auto"
+            },
+            "unit": "reqps"
+          },
+          "overrides": [
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "POST"
+              },
+              "properties": [
+                {
+                  "id": "color",
+                  "value": {
+                    "fixedColor": "#7eb26d",
+                    "mode": "fixed"
+                  }
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "GET"
+              },
+              "properties": [
+                {
+                  "id": "color",
+                  "value": {
+                    "fixedColor": "#6ed0e0",
+                    "mode": "fixed"
+                  }
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "DELETE"
+              },
+              "properties": [
+                {
+                  "id": "color",
+                  "value": {
+                    "fixedColor": "#ef843c",
+                    "mode": "fixed"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 0,
+          "y": 6
+        },
+        "id": 7,
+        "targets": [
+          {
+            "expr": "rate(agentgateway_requests_total{job=\"agentgateway-metrics\"}[1m])",
+            "legendFormat": "{{method}}",
+            "refId": "A"
+          }
+        ],
+        "title": "MCP Request Rate (by method)",
+        "type": "timeseries"
+      },
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "thresholds": {
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                },
+                {
+                  "color": "yellow",
+                  "value": 100
+                },
+                {
+                  "color": "red",
+                  "value": 500
+                }
+              ]
+            }
+          }
+        },
+        "gridPos": {
+          "h": 4,
+          "w": 3,
+          "x": 12,
+          "y": 6
+        },
+        "id": 8,
+        "options": {
+          "colorMode": "background",
+          "graphMode": "area",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ]
+          }
+        },
+        "targets": [
+          {
+            "expr": "sum(agentgateway_requests_total{job=\"agentgateway-metrics\"})",
+            "legendFormat": "Total",
+            "refId": "A"
+          }
+        ],
+        "title": "Total MCP Requests",
+        "type": "stat"
+      },
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "thresholds": {
+              "steps": [
+                {
+                  "color": "blue",
+                  "value": null
+                },
+                {
+                  "color": "green",
+                  "value": 10
+                }
+              ]
+            }
+          }
+        },
+        "gridPos": {
+          "h": 4,
+          "w": 3,
+          "x": 15,
+          "y": 6
+        },
+        "id": 9,
+        "options": {
+          "colorMode": "background",
+          "graphMode": "area",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ]
+          }
+        },
+        "targets": [
+          {
+            "expr": "agentgateway_downstream_connections_total{job=\"agentgateway-metrics\"}",
+            "legendFormat": "Connections",
+            "refId": "A"
+          }
+        ],
+        "title": "Connections",
+        "type": "stat"
+      },
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "gridPos": {
+          "h": 8,
+          "w": 6,
+          "x": 18,
+          "y": 6
+        },
+        "id": 10,
+        "options": {
+          "legend": {
+            "displayMode": "table",
+            "placement": "right"
+          },
+          "pieType": "donut",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ]
+          }
+        },
+        "targets": [
+          {
+            "expr": "sum by (status) (agentgateway_requests_total{job=\"agentgateway-metrics\"})",
+            "legendFormat": "HTTP {{status}}",
+            "refId": "A"
+          }
+        ],
+        "title": "Requests by Status",
+        "type": "piechart"
+      },
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "description": "Non-2xx responses \u2014 should be 0 during normal operation. Spikes indicate rate limiting or authorization denials",
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "fixedColor": "#e24d42",
+              "mode": "fixed"
+            },
+            "custom": {
+              "drawStyle": "line",
+              "fillOpacity": 30,
+              "lineWidth": 2
+            },
+            "noValue": "0",
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                },
+                {
+                  "color": "red",
+                  "value": 0.01
+                }
+              ]
+            },
+            "unit": "reqps"
+          }
+        },
+        "gridPos": {
+          "h": 4,
+          "w": 6,
+          "x": 12,
+          "y": 10
+        },
+        "id": 11,
+        "targets": [
+          {
+            "expr": "rate(agentgateway_requests_total{job=\"agentgateway-metrics\", status!~\"2..\"}[1m])",
+            "legendFormat": "{{method}} {{status}}",
+            "refId": "A"
+          }
+        ],
+        "title": "Error Rate (non-2xx)",
+        "type": "timeseries"
+      },
+      {
+        "collapsed": false,
+        "gridPos": {
+          "h": 1,
+          "w": 24,
+          "x": 0,
+          "y": 14
+        },
+        "id": 300,
+        "title": "Target Workloads (demo-apps)",
+        "type": "row"
+      },
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "description": "Desired vs Ready replicas for the nginx-web deployment (CrashLoopBackOff target)",
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "drawStyle": "line",
+              "fillOpacity": 10,
+              "lineWidth": 2
+            },
+            "unit": "short"
+          },
+          "overrides": [
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Desired"
+              },
+              "properties": [
+                {
+                  "id": "color",
+                  "value": {
+                    "fixedColor": "#6ed0e0",
+                    "mode": "fixed"
+                  }
+                },
+                {
+                  "id": "custom.lineStyle",
+                  "value": {
+                    "fill": "dash"
+                  }
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Ready"
+              },
+              "properties": [
+                {
+                  "id": "color",
+                  "value": {
+                    "fixedColor": "#7eb26d",
+                    "mode": "fixed"
+                  }
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Unavailable"
+              },
+              "properties": [
+                {
+                  "id": "color",
+                  "value": {
+                    "fixedColor": "#e24d42",
+                    "mode": "fixed"
+                  }
+                },
+                {
+                  "id": "custom.fillOpacity",
+                  "value": 30
+                }
+              ]
+            }
+          ]
+        },
+        "gridPos": {
+          "h": 7,
+          "w": 8,
+          "x": 0,
+          "y": 15
+        },
+        "id": 12,
+        "targets": [
+          {
+            "expr": "kube_deployment_spec_replicas{namespace=\"demo-apps\", deployment=\"nginx-web\"}",
+            "legendFormat": "Desired",
+            "refId": "A"
+          },
+          {
+            "expr": "kube_deployment_status_replicas_ready{namespace=\"demo-apps\", deployment=\"nginx-web\"}",
+            "legendFormat": "Ready",
+            "refId": "B"
+          },
+          {
+            "expr": "kube_deployment_status_replicas_unavailable{namespace=\"demo-apps\", deployment=\"nginx-web\"}",
+            "legendFormat": "Unavailable",
+            "refId": "C"
+          }
+        ],
+        "title": "nginx-web Replicas",
+        "type": "timeseries"
+      },
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "description": "Desired vs Ready replicas for leaky-app (OOMKilled target)",
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "drawStyle": "line",
+              "fillOpacity": 10,
+              "lineWidth": 2
+            },
+            "unit": "short"
+          },
+          "overrides": [
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Desired"
+              },
+              "properties": [
+                {
+                  "id": "color",
+                  "value": {
+                    "fixedColor": "#6ed0e0",
+                    "mode": "fixed"
+                  }
+                },
+                {
+                  "id": "custom.lineStyle",
+                  "value": {
+                    "fill": "dash"
+                  }
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Ready"
+              },
+              "properties": [
+                {
+                  "id": "color",
+                  "value": {
+                    "fixedColor": "#7eb26d",
+                    "mode": "fixed"
+                  }
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Unavailable"
+              },
+              "properties": [
+                {
+                  "id": "color",
+                  "value": {
+                    "fixedColor": "#e24d42",
+                    "mode": "fixed"
+                  }
+                },
+                {
+                  "id": "custom.fillOpacity",
+                  "value": 30
+                }
+              ]
+            }
+          ]
+        },
+        "gridPos": {
+          "h": 7,
+          "w": 8,
+          "x": 8,
+          "y": 15
+        },
+        "id": 13,
+        "targets": [
+          {
+            "expr": "kube_deployment_spec_replicas{namespace=\"demo-apps\", deployment=\"leaky-app\"}",
+            "legendFormat": "Desired",
+            "refId": "A"
+          },
+          {
+            "expr": "kube_deployment_status_replicas_ready{namespace=\"demo-apps\", deployment=\"leaky-app\"}",
+            "legendFormat": "Ready",
+            "refId": "B"
+          },
+          {
+            "expr": "kube_deployment_status_replicas_unavailable{namespace=\"demo-apps\", deployment=\"leaky-app\"}",
+            "legendFormat": "Unavailable",
+            "refId": "C"
+          }
+        ],
+        "title": "leaky-app Replicas",
+        "type": "timeseries"
+      },
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "description": "Desired vs Ready replicas for frontend-app (Failed Rollout target)",
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "drawStyle": "line",
+              "fillOpacity": 10,
+              "lineWidth": 2
+            },
+            "unit": "short"
+          },
+          "overrides": [
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Desired"
+              },
+              "properties": [
+                {
+                  "id": "color",
+                  "value": {
+                    "fixedColor": "#6ed0e0",
+                    "mode": "fixed"
+                  }
+                },
+                {
+                  "id": "custom.lineStyle",
+                  "value": {
+                    "fill": "dash"
+                  }
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Ready"
+              },
+              "properties": [
+                {
+                  "id": "color",
+                  "value": {
+                    "fixedColor": "#7eb26d",
+                    "mode": "fixed"
+                  }
+                }
+              ]
+            },
+            {
+              "matcher": {
+                "id": "byName",
+                "options": "Unavailable"
+              },
+              "properties": [
+                {
+                  "id": "color",
+                  "value": {
+                    "fixedColor": "#e24d42",
+                    "mode": "fixed"
+                  }
+                },
+                {
+                  "id": "custom.fillOpacity",
+                  "value": 30
+                }
+              ]
+            }
+          ]
+        },
+        "gridPos": {
+          "h": 7,
+          "w": 8,
+          "x": 16,
+          "y": 15
+        },
+        "id": 14,
+        "targets": [
+          {
+            "expr": "kube_deployment_spec_replicas{namespace=\"demo-apps\", deployment=\"frontend-app\"}",
+            "legendFormat": "Desired",
+            "refId": "A"
+          },
+          {
+            "expr": "kube_deployment_status_replicas_ready{namespace=\"demo-apps\", deployment=\"frontend-app\"}",
+            "legendFormat": "Ready",
+            "refId": "B"
+          },
+          {
+            "expr": "kube_deployment_status_replicas_unavailable{namespace=\"demo-apps\", deployment=\"frontend-app\"}",
+            "legendFormat": "Unavailable",
+            "refId": "C"
+          }
+        ],
+        "title": "frontend-app Replicas",
+        "type": "timeseries"
+      },
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "description": "Container restart count \u2014 spikes when fault injection triggers CrashLoopBackOff or OOMKilled",
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "palette-classic"
+            },
+            "custom": {
+              "drawStyle": "bars",
+              "fillOpacity": 50,
+              "lineWidth": 1
+            },
+            "unit": "short"
+          }
+        },
+        "gridPos": {
+          "h": 7,
+          "w": 12,
+          "x": 0,
+          "y": 22
+        },
+        "id": 15,
+        "targets": [
+          {
+            "expr": "increase(kube_pod_container_status_restarts_total{namespace=\"demo-apps\"}[5m])",
+            "legendFormat": "{{pod}}",
+            "refId": "A"
+          }
+        ],
+        "title": "Container Restarts (demo-apps)",
+        "type": "timeseries"
+      },
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "description": "Pods in waiting state \u2014 shows ImagePullBackOff, CrashLoopBackOff, ErrImagePull",
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "fixedColor": "#e24d42",
+              "mode": "fixed"
+            },
+            "custom": {
+              "drawStyle": "line",
+              "fillOpacity": 30,
+              "lineWidth": 2
+            },
+            "unit": "short"
+          }
+        },
+        "gridPos": {
+          "h": 7,
+          "w": 12,
+          "x": 12,
+          "y": 22
+        },
+        "id": 16,
+        "targets": [
+          {
+            "expr": "kube_pod_container_status_waiting_reason{namespace=\"demo-apps\"} > 0",
+            "legendFormat": "{{pod}} \u2014 {{reason}}",
+            "refId": "A"
+          }
+        ],
+        "title": "Pods Waiting / Not Ready (demo-apps)",
+        "type": "timeseries"
+      },
+      {
+        "collapsed": false,
+        "gridPos": {
+          "h": 1,
+          "w": 24,
+          "x": 0,
+          "y": 29
+        },
+        "id": 400,
+        "title": "Agent Resource Usage (kagent namespace)",
+        "type": "row"
+      },
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "description": "CPU usage of the incident response agent and custom MCP server pods",
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "drawStyle": "line",
+              "fillOpacity": 15,
+              "lineWidth": 2
+            },
+            "unit": "short"
+          }
+        },
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 0,
+          "y": 30
+        },
+        "id": 17,
+        "targets": [
+          {
+            "expr": "rate(container_cpu_usage_seconds_total{namespace=\"kagent\", pod=~\"incident-response.*\", container!=\"POD\", container!=\"\"}[2m])",
+            "legendFormat": "{{pod}} / {{container}}",
+            "refId": "A"
+          },
+          {
+            "expr": "rate(container_cpu_usage_seconds_total{namespace=\"kagent\", pod=~\"k8s-agent.*\", container!=\"POD\", container!=\"\"}[2m])",
+            "legendFormat": "{{pod}} (K8s tools)",
+            "refId": "B"
+          }
+        ],
+        "title": "Agent + MCP Server CPU Usage",
+        "type": "timeseries"
+      },
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "description": "Memory working set of agent and MCP server pods",
+        "fieldConfig": {
+          "defaults": {
+            "custom": {
+              "drawStyle": "line",
+              "fillOpacity": 15,
+              "lineWidth": 2
+            },
+            "unit": "bytes"
+          }
+        },
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 12,
+          "y": 30
+        },
+        "id": 18,
+        "targets": [
+          {
+            "expr": "container_memory_working_set_bytes{namespace=\"kagent\", pod=~\"incident-response.*\", container!=\"POD\", container!=\"\"}",
+            "legendFormat": "{{pod}} / {{container}}",
+            "refId": "A"
+          },
+          {
+            "expr": "container_memory_working_set_bytes{namespace=\"kagent\", pod=~\"k8s-agent.*\", container!=\"POD\", container!=\"\"}",
+            "legendFormat": "{{pod}} (K8s tools)",
+            "refId": "B"
+          }
+        ],
+        "title": "Agent + MCP Server Memory Usage",
+        "type": "timeseries"
+      },
+      {
+        "collapsed": false,
+        "gridPos": {
+          "h": 1,
+          "w": 24,
+          "x": 0,
+          "y": 54
+        },
+        "id": 500,
+        "title": "Security Policies & Architecture",
+        "type": "row"
+      },
+      {
+        "gridPos": {
+          "h": 10,
+          "w": 12,
+          "x": 0,
+          "y": 55
+        },
+        "id": 19,
+        "options": {
+          "content": "## CEL Tool Authorization (Allowlist)\n\n| Tool | Status |\n|------|--------|\n| `create_incident_report` | Allowed |\n| `lookup_runbook` | Allowed |\n| `classify_severity` | Allowed |\n| `get_incident_timeline` | Allowed |\n| *Any unlisted tool* | **BLOCKED** |\n\n## Rate Limiting\n| Parameter | Value |\n|-----------|-------|\n| Algorithm | Token Bucket |\n| Burst | 30 req/s |\n| Refill | 1 req/s |\n\n## Blocked Tools (invisible to agent)\n- `k8s_delete_resource`\n- `k8s_execute_command`\n- `k8s_apply_manifest`\n- `k8s_create_resource`\n- `helm_uninstall`\n- Any new tool added without policy update",
+          "mode": "markdown"
+        },
+        "title": "Security Policies Active",
+        "type": "text"
+      },
+      {
+        "gridPos": {
+          "h": 10,
+          "w": 12,
+          "x": 12,
+          "y": 55
+        },
+        "id": 20,
+        "options": {
+          "content": "## Request Flow\n```\nUser (kagent UI)\n  |\n  v\nincident-response-agent (kagent CRD)\n  |                          |\n  v                          v\nkagent-tools:8084    incident-response-mcp:3000\n(K8s, Prometheus,      |\n Helm \u2014 25 tools)      v\n                  agentgateway sidecar\n                    |- CEL authorization\n                    |- Rate limiting\n                    |- Structured logging\n                    |- Prometheus metrics\n                      |\n                      v\n                  Python MCP Server (stdio)\n                  (4 custom tools)\n```\n\n## Endpoints\n| Service | Port | Purpose |\n|---------|------|---------|\n| Admin UI | 15000 | Gateway dashboard |\n| Metrics | 15020 | Prometheus scrape |\n| MCP | 3000 | Tool traffic |\n| kagent UI | 8082 | Agent chat |",
+          "mode": "markdown"
+        },
+        "title": "Architecture",
+        "type": "text"
+      },
+      {
+        "collapsed": false,
+        "gridPos": {
+          "h": 1,
+          "w": 24,
+          "x": 0,
+          "y": 38
+        },
+        "panels": [],
+        "title": "MCP Tool Calls \u2014 Allowed vs Blocked",
+        "type": "row"
+      },
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "palette-classic"
+            },
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                },
+                {
+                  "color": "yellow",
+                  "value": 10
+                },
+                {
+                  "color": "red",
+                  "value": 50
+                }
+              ]
+            }
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 7,
+          "w": 10,
+          "x": 0,
+          "y": 39
+        },
+        "options": {
+          "displayMode": "gradient",
+          "minVizHeight": 10,
+          "minVizWidth": 0,
+          "orientation": "horizontal",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "showUnfilled": true
+        },
+        "targets": [
+          {
+            "expr": "tool_calls_total",
+            "legendFormat": "{{name}}",
+            "refId": "A"
+          }
+        ],
+        "title": "Tool Calls by Name (Allowed & Invoked)",
+        "type": "bargauge"
+      },
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "thresholds"
+            },
+            "noValue": "0",
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                },
+                {
+                  "color": "red",
+                  "value": 1
+                }
+              ]
+            }
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 7,
+          "w": 6,
+          "x": 18,
+          "y": 39
+        },
+        "options": {
+          "colorMode": "background",
+          "graphMode": "none",
+          "justifyMode": "center",
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "fields": "",
+            "values": false
+          },
+          "textMode": "auto"
+        },
+        "targets": [
+          {
+            "expr": "tool_call_errors_total",
+            "legendFormat": "Errors",
+            "refId": "A"
+          }
+        ],
+        "title": "Tool Call Errors",
+        "type": "stat"
+      },
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "palette-classic"
+            },
+            "custom": {
+              "axisBorderShow": false,
+              "axisCenteredZero": false,
+              "axisColorMode": "text",
+              "axisLabel": "",
+              "barAlignment": 0,
+              "drawStyle": "bars",
+              "fillOpacity": 80,
+              "gradientMode": "none",
+              "lineWidth": 1,
+              "pointSize": 5,
+              "showPoints": "auto",
+              "stacking": {
+                "group": "A",
+                "mode": "normal"
+              }
+            }
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 7,
+          "w": 12,
+          "x": 0,
+          "y": 46
+        },
+        "options": {
+          "legend": {
+            "calcs": [
+              "sum"
+            ],
+            "displayMode": "list",
+            "placement": "bottom"
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        },
+        "targets": [
+          {
+            "expr": "increase(tool_calls_total[5m])",
+            "legendFormat": "{{name}}",
+            "refId": "A"
+          }
+        ],
+        "title": "Tool Calls Over Time (by tool name)",
+        "type": "timeseries"
+      },
+      {
+        "gridPos": {
+          "h": 7,
+          "w": 12,
+          "x": 12,
+          "y": 46
+        },
+        "options": {
+          "content": "| Tool Name | Status | Source |\n|-----------|--------|--------|\n| `create_incident_report` | \u2705 **ALLOWED** | Custom MCP Server |\n| `lookup_runbook` | \u2705 **ALLOWED** | Custom MCP Server |\n| `classify_severity` | \u2705 **ALLOWED** | Custom MCP Server |\n| `get_incident_timeline` | \u2705 **ALLOWED** | Custom MCP Server |\n| `k8s_delete_resource` | \ud83d\udeab **BLOCKED** | kagent built-in |\n| `k8s_execute_command` | \ud83d\udeab **BLOCKED** | kagent built-in |\n| `k8s_apply_manifest` | \ud83d\udeab **BLOCKED** | kagent built-in |\n| `k8s_create_resource` | \ud83d\udeab **BLOCKED** | kagent built-in |\n| `helm_uninstall` | \ud83d\udeab **BLOCKED** | kagent built-in |\n| *(any new tool)* | \ud83d\udeab **BLOCKED** | Default deny |\n\n---\n\n**Policy:** Explicit allowlist via CEL expressions.  \nUnlisted tools are filtered from `list_tools` \u2014 the agent cannot see them.\n\n```yaml\nmcpAuthorization:\n  rules:\n    - 'mcp.tool.name == \"create_incident_report\"'\n    - 'mcp.tool.name == \"lookup_runbook\"'\n    - 'mcp.tool.name == \"classify_severity\"'\n    - 'mcp.tool.name == \"get_incident_timeline\"'\n```",
+          "mode": "markdown"
+        },
+        "title": "CEL Allowlist \u2014 Tool Authorization",
+        "type": "text"
+      }
+    ],
+    "refresh": "10s",
+    "tags": [
+      "agentgateway",
+      "mcp",
+      "incident-response",
+      "kagent"
+    ],
+    "templating": {
+      "list": [
+        {
+          "current": {
+            "text": "demo-apps",
+            "value": "demo-apps"
+          },
+          "hide": 2,
+          "name": "demo_namespace",
+          "type": "constant"
+        }
+      ]
+    },
+    "time": {
+      "from": "now-1h",
+      "to": "now"
+    },
+    "timezone": "browser",
+    "title": "K8s Incident Response Agent \u2014 Full Observability",
+    "uid": "agentgateway-mcp",
+    "version": 1
+  },
+  "overwrite": true,
+  "inputs": [],
+  "folderId": 0
+}

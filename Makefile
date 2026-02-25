@@ -2,6 +2,7 @@
        build-mcp load-mcp deploy-agent \
        inject-crashloop inject-oom inject-bad-rollout cleanup \
        enable-governance show-governance gateway-ui \
+       import-dashboard \
        publish publish-mcp publish-agent registry-ui \
        test demo teardown dashboard
 
@@ -100,6 +101,16 @@ gateway-ui:
 	@echo "Admin UI: http://localhost:15000/ui"
 	@MCP_POD=$$(kubectl get pods -n kagent -l app.kubernetes.io/name=incident-response-mcp -o jsonpath='{.items[0].metadata.name}'); \
 	kubectl port-forward -n kagent "pod/$${MCP_POD}" 15000:15000
+
+# ============================================================
+#  Grafana Dashboard
+# ============================================================
+import-dashboard:
+	@echo "Importing Grafana dashboard..."
+	curl -s -u admin:admin -X POST \
+		-H "Content-Type: application/json" \
+		-d @grafana/dashboard.json \
+		http://localhost:30030/api/dashboards/db | python3 -c "import json,sys; r=json.load(sys.stdin); print(f'Dashboard imported: http://localhost:30030{r.get(\"url\",\"/d/agentgateway-mcp\")}')"
 
 # ============================================================
 #  agentregistry (Publish & Discover)
