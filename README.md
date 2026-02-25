@@ -6,6 +6,14 @@ Built with [kagent](https://kagent.dev) (CNCF Sandbox), secured with [agentgatew
 
 ## Screenshots
 
+**kagent Dashboard — Agent List:**
+
+![kagent Dashboard](screenshots/kagent-dashboard.png)
+
+**kagent — Agent Chat with Tools:**
+
+![kagent Agent Chat](screenshots/kagent-agent-chat.png)
+
 **Grafana Dashboard — Agent Ecosystem + MCP Traffic:**
 
 ![Grafana Dashboard Overview](screenshots/grafana-dashboard-overview.png)
