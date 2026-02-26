@@ -45,6 +45,6 @@ jobs:
           pip install pyyaml
           for f in k8s-manifests/*.yaml k8s-manifests/sample-workloads/*.yaml; do
             echo "Validating $f..."
-            python -c "import yaml; yaml.safe_load(open('$f'))" || exit 1
+            python -c "import yaml; list(yaml.safe_load_all(open('$f')))" || exit 1
           done
           echo "All YAML files are valid."
